@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Connect the Soul 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background: #020005; font-family: 'Poppins', sans-serif;
+            overflow: hidden; display: flex; align-items: center; justify-content: center;
+        }
+
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        #firework-canvas { z-index: 5; pointer-events: none; }
+        #aura-canvas { z-index: 4; pointer-events: none; }
+        #star-canvas { z-index: 1; }
+
+        /* Glowing Soul Button */
+        #soul-button {
+            position: relative; z-index: 10;
+            width: 160px; height: 160px; border-radius: 50%;
+            background: radial-gradient(circle, #fff 0%, #ff00de 50%, #7d12ff 100%);
+            border: none; cursor: pointer;
+            box-shadow: 0 0 40px #7d12ff;
+            color: white; font-weight: 600; font-size: 0.85rem;
+            animation: pulse 2s infinite; transition: all 0.8s ease;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 30px #7d12ff; }
+            50% { transform: scale(1.1); box-shadow: 0 0 60px #ff00de, 0 0 100px #7d12ff; }
+            100% { transform: scale(1); box-shadow: 0 0 30px #7d12ff; }
+        }
+
+        /* Glass Popup */
+        #popup-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; z-index: 100; transition: 2s ease;
+        }
+
+        .popup-content {
+            background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(25px);
+            padding: 50px 30px; border-radius: 40px; border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center; width: 80%; max-width: 400px;
+            box-shadow: 0 0 80px rgba(255, 0, 222, 0.4);
+        }
+
+        #popup-overlay.show { opacity: 1; visibility: visible; }
+
+        .darling-note { font-size: 1rem; color: #ff99f0; letter-spacing: 3px; margin-bottom: 10px; display: block; }
+        .destiny-text { font-family: 'Great Vibes', cursive; font-size: 3.5rem; color: #fff; margin: 0; text-shadow: 0 0 20px #ff00de; }
+        .year-text { font-size: 1.8rem; color: #fff; letter-spacing: 8px; margin-top: 15px; display: block; opacity: 0.8; }
+
+        /* Music Slide Pop-out */
+        #music-bar {
+            position: absolute; bottom: 30px; left: -350px; /* Hidden initially */
+            width: 280px; background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px); padding: 12px 20px;
+            border-radius: 0 50px 50px 0; display: flex; align-items: center;
+            gap: 15px; border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 200; color: white; transition: left 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #music-bar.slide-in { left: 0; }
+
+        .disk {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: repeating-radial-gradient(#222, #000 15%);
+            border: 2px solid #555; position: relative;
+        }
+
+        .disk::after {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            width: 10px; height: 10px; background: #fff; border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .rotating { animation: rotateDisk 3s linear infinite; }
+        @keyframes rotateDisk { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .branding { position: absolute; bottom: 10px; right: 20px; color: rgba(255,255,255,0.4); font-size: 0.6rem; letter-spacing: 2px; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <canvas id="star-canvas"></canvas>
+    <canvas id="aura-canvas"></canvas>
+    <canvas id="firework-canvas"></canvas>
+
+    <button id="soul-button">CONNECT<br>OUR SOULS</button>
+
+    <div id="popup-overlay">
+        <div class="popup-content">
+            <span class="darling-note">Happy New Year, Darling!</span>
+            <h1 class="destiny-text">Two souls have destined</h1>
+            <span class="year-text">2026</span>
+        </div>
+    </div>
+
+    <div id="music-bar">
+        <div id="disk-icon" class="disk"></div>
+        <div>
+            <div style="font-size: 0.8rem; font-weight: 600;">One Love</div>
+            <div style="font-size: 0.6rem; opacity: 0.7;">Now Playing</div>
+        </div>
+    </div>
+
+    <div class="branding">DESIGNED BY PSPCUSTOMS.IN</div>
+
+    <audio id="soul-music" src="https://files.catbox.moe/carsy9.mp3" preload="auto"></audio>
+
+    <script>
+        const soulBtn = document.getElementById('soul-button');
+        const sCanvas = document.getElementById('star-canvas');
+        const aCanvas = document.getElementById('aura-canvas');
+        const fCanvas = document.getElementById('firework-canvas');
+        const sCtx = sCanvas.getContext('2d');
+        const aCtx = aCanvas.getContext('2d');
+        const fCtx = fCanvas.getContext('2d');
+        const music = document.getElementById('soul-music');
+        const musicBar = document.getElementById('music-bar');
+        const disk = document.getElementById('disk-icon');
+        const overlay = document.getElementById('popup-overlay');
+
+        sCanvas.width = aCanvas.width = fCanvas.width = window.innerWidth;
+        sCanvas.height = aCanvas.height = fCanvas.height = window.innerHeight;
+
+        let connecting = false;
+        let progress = 0;
+
+        // --- Realistic Shooting Stars ---
+        let stars = [];
+        function drawStars() {
+            sCtx.clearRect(0,0,sCanvas.width,sCanvas.height);
+            if(Math.random() > 0.9) stars.push({x: Math.random()*sCanvas.width, y: 0, s: Math.random()*7+3, o: 1});
+            stars.forEach((st, i) => {
+                sCtx.strokeStyle = `rgba(255,255,255,${st.o})`;
+                sCtx.beginPath(); sCtx.moveTo(st.x, st.y); sCtx.lineTo(st.x-20, st.y+20); sCtx.stroke();
+                st.x -= st.s; st.y += st.s; st.o -= 0.01;
+                if(st.o<=0) stars.splice(i,1);
+            });
+            requestAnimationFrame(drawStars);
+        }
+        drawStars();
+
+        // --- Aura & Connection ---
+        function startConnection() {
+            if (connecting) return;
+            connecting = true;
+            music.load();
+            if("vibrate" in navigator) navigator.vibrate(50);
+            soulBtn.style.opacity = '0';
+            setTimeout(() => soulBtn.classList.add('hidden'), 800);
+            animateAura();
+        }
+
+        soulBtn.addEventListener('click', startConnection);
+        soulBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startConnection(); });
+
+        function animateAura() {
+            if (progress < 1) {
+                progress += 0.005;
+                aCtx.clearRect(0,0,aCanvas.width,aCanvas.height);
+                aCtx.shadowBlur = 30; aCtx.shadowColor = "#ff00de";
+                aCtx.strokeStyle = "#fff"; aCtx.lineWidth = 4;
+                let mid = aCanvas.height/2;
+                aCtx.beginPath(); aCtx.moveTo(aCanvas.width/2, 0); aCtx.lineTo(aCanvas.width/2, mid*progress); aCtx.stroke();
+                aCtx.beginPath(); aCtx.moveTo(aCanvas.width/2, aCanvas.height); aCtx.lineTo(aCanvas.width/2, aCanvas.height - (mid*progress)); aCtx.stroke();
+                requestAnimationFrame(animateAura);
+            } else {
+                launchFinale();
+            }
+        }
+
+        // --- Realistic Firework Particles ---
+        let particles = [];
+        function createFirework() {
+            let x = Math.random() * fCanvas.width;
+            let y = fCanvas.height;
+            let targetY = Math.random() * (fCanvas.height/2);
+            let colors = ['#ff00de', '#7d12ff', '#fff', '#00f2ff'];
+            let color = colors[Math.floor(Math.random()*colors.length)];
+            
+            // Explosion
+            setTimeout(() => {
+                for(let i=0; i<50; i++) {
+                    particles.push({
+                        x: x, y: targetY,
+                        vx: Math.cos(i) * Math.random() * 5,
+                        vy: Math.sin(i) * Math.random() * 5,
+                        o: 1, c: color
+                    });
+                }
+            }, 1000);
+        }
+
+        function updateFireworks() {
+            fCtx.fillStyle = 'rgba(0,0,0,0.2)';
+            fCtx.fillRect(0,0,fCanvas.width,fCanvas.height);
+            particles.forEach((p, i) => {
+                fCtx.fillStyle = p.c;
+                fCtx.globalAlpha = p.o;
+                fCtx.beginPath(); fCtx.arc(p.x, p.y, 2, 0, Math.PI*2); fCtx.fill();
+                p.x += p.vx; p.y += p.vy; p.o -= 0.01;
+                if(p.o <= 0) particles.splice(i, 1);
+            });
+            requestAnimationFrame(updateFireworks);
+        }
+
+        function launchFinale() {
+            music.play();
+            musicBar.classList.add('slide-in');
+            disk.classList.add('rotating');
+            overlay.classList.add('show');
+            if("vibrate" in navigator) navigator.vibrate([500, 100, 500]);
+            
+            updateFireworks();
+            setInterval(createFirework, 800);
+        }
+    </script>
+</body>
+</html>
